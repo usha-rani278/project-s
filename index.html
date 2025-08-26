@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            border-color: var(--primary);
+        }
+
+        .modal {
+            transition: all 0.3s ease;
+        }
+
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .modal-exit {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .modal-exit-active {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        /* Dark mode styles */
+        .dark {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        .dark .card {
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        .dark .table {
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        .dark .table-row:nth-child(even) {
+            background-color: #334155;
+        }
+
+        .dark .table-row:hover {
+            background-color: #475569;
+        }
+
+        .dark .input-focus {
+            background-color: #334155;
+            color: #f8fafc;
+            border-color: #475569;
+        }
+
+        .dark .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Animation classes */
+        .animate-slide-in {
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive sidebar */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+            }
+            .sidebar-open {
+                transform: translateX(0);
+            }
+            .content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body class="dark:bg-slate-900">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar w-64 text-white flex-shrink-0 animate-slide-in">
+            <div class="p-4 flex items-center">
+                <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center mr-3">
+                    <i class="fas fa-graduation-cap text-blue-500 text-xl"></i>
+                </div>
+                <h1 class="text-xl font-bold">EduManage</h1>
+            </div>
+            <nav class="mt-6">
+                <div class="px-4 py-3 sidebar-item active">
+                    <i class="fas fa-tachometer-alt mr-3"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="px-4 py-3 sidebar-item">
+                    <i class="fas fa-users mr-3"></i>
+                    <span>Students</span>
+                </div>
+                <div class="px-4 py-3 sidebar-item">
+                    <i class="fas fa-book mr-3"></i>
+                    <span>Courses</span>
+                </div>
+                <div class="px-4 py-3 sidebar-item">
+                    <i class="fas fa-clipboard-check mr-3"></i>
+                    <span>Attendance</span>
+                </div>
+                <div class="px-4 py-3 sidebar-item">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <span>Reports</span>
+                </div>
+                <div class="px-4 py-3 sidebar-item">
+                    <i class="fas fa-cog mr-3"></i>
+                    <span>Settings</span>
+                </div>
+            </nav>
+            <div class="absolute bottom-0 w-full p-4">
+                <div class="bg-white bg-opacity-10 rounded-lg p-3 text-center">
+                    <p>Need help?</p>
+                    <button class="mt-2 px-4 py-1 bg-white text-blue-500 rounded-full text-sm">Contact Support</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto content">
+            <!-- Top Navbar -->
+            <header class="bg-white dark:bg-slate-800 shadow-sm p-4 flex items-center justify-between">
+                <div class="flex items-center">
+                    <button id="sidebarToggle" class="mr-4 text-gray-500 dark:text-gray-300 md:hidden">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-800 dark:text-white">Student Management System</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700">
+                        <i class="fas fa-moon text-gray-500 dark:text-yellow-300"></i>
+                    </button>
+                    <div class="relative">
+                        <button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 relative">
+                            <i class="fas fa-bell text-gray-500 dark:text-gray-300"></i>
+                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                    </div>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Profile" class="w-8 h-8 rounded-full mr-2">
+                        <span class="text-gray-700 dark:text-gray-300 font-medium">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <main class="p-4">
+                <!-- Search and Add Student -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                    <div class="relative w-full md:w-64 mb-4 md:mb-0">
+                        <input type="text" placeholder="Search students..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button id="addStudentBtn" class="btn-gradient text-white px-4 py-2 rounded-lg flex items-center w-full md:w-auto justify-center">
+                        <i class="fas fa-plus mr-2"></i> Add Student
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="card bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm animate-slide-up" style="animation-delay: 0.1s;">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-500 dark:text-blue-300 mr-4">
+                                <i class="fas fa-users text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400">Total Students</p>
+                                <h3 class="text-2xl font-bold dark:text-white">250</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm animate-slide-up" style="animation-delay: 0.2s;">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-green-100 dark:bg-green-900 text-green-500 dark:text-green-300 mr-4">
+                                <i class="fas fa-clipboard-check text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400">Avg. Attendance</p>
+                                <h3 class="text-2xl font-bold dark:text-white">93%</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm animate-slide-up" style="animation-delay: 0.3s;">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-purple-100 dark:bg-purple-900 text-purple-500 dark:text-purple-300 mr-4">
+                                <i class="fas fa-book text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400">Active Courses</p>
+                                <h3 class="text-2xl font-bold dark:text-white">15</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm animate-slide-up" style="animation-delay: 0.4s;">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-orange-100 dark:bg-orange-900 text-orange-500 dark:text-orange-300 mr-4">
+                                <i class="fas fa-chalkboard-teacher text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400">Teachers</p>
+                                <h3 class="text-2xl font-bold dark:text-white">22</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Students Table -->
+                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold dark:text-white">Student List</h2>
+                        <div class="flex items-center">
+                            <span class="text-sm text-gray-500 dark:text-gray-400 mr-2">Sort by:</span>
+                            <select class="bg-gray-100 dark:bg-slate-700 dark:text-white border-0 rounded-lg px-3 py-1 text-sm">
+                                <option>Name</option>
+                                <option>Course</option>
+                                <option>Attendance</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 dark:bg-slate-700">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Course</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Age</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Attendance</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Report</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                                <tr class="table-row dark:bg-slate-800 dark:text-white">
+                                    <td class="px-6 py-4 whitespace-nowrap">101</td>
+                                    <td class="px-6 py-4 whitespace-nowrap font-medium">Amit Sharma</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">ECE</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">amit@example.com</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">20</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 95%"></div>
+                                            </div>
+                                            <span>95%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="view-report-btn text-blue-500 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium">View Report</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row bg-gray-50 dark:bg-slate-700 dark:text-white">
+                                    <td class="px-6 py-4 whitespace-nowrap">102</td>
+                                    <td class="px-6 py-4 whitespace-nowrap font-medium">Priya Singh</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">CSE</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">priya@example.com</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">21</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 89%"></div>
+                                            </div>
+                                            <span>89%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="view-report-btn text-blue-500 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium">View Report</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row dark:bg-slate-800 dark:text-white">
+                                    <td class="px-6 py-4 whitespace-nowrap">103</td>
+                                    <td class="px-6 py-4 whitespace-nowrap font-medium">Rahul Mehta</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">IT</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">rahul@example.com</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">22</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 92%"></div>
+                                            </div>
+                                            <span>92%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="view-report-btn text-blue-500 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium">View Report</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row bg-gray-50 dark:bg-slate-700 dark:text-white">
+                                    <td class="px-6 py-4 whitespace-nowrap">104</td>
+                                    <td class="px-6 py-4 whitespace-nowrap font-medium">Sneha Reddy</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">ECE</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">sneha@example.com</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">19</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                                <div class="bg-green-500 h-2 rounded-full" style="width: 97%"></div>
+                                            </div>
+                                            <span>97%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="view-report-btn text-blue-500 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium">View Report</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row dark:bg-slate-800 dark:text-white">
+                                    <td class="px-6 py-4 whitespace-nowrap">105</td>
+                                    <td class="px-6 py-4 whitespace-nowrap font-medium">Arjun Verma</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">MECH</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">arjun@example.com</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">23</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 85%"></div>
+                                            </div>
+                                            <span>85%</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="view-report-btn text-blue-500 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium">View Report</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Showing 1 to 5 of 250 entries</span>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white">Previous</button>
+                            <button class="px-3 py-1 rounded-lg bg-blue-500 text-white">1</button>
+                            <button class="px-3 py-1 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white">2</button>
+                            <button class="px-3 py-1 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white">3</button>
+                            <button class="px-3 py-1 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Student Report Modal -->
+    <div id="reportModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold dark:text-white">Student Report</h3>
+                <button id="closeReportModal" class="text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Name</p>
+                    <p class="font-medium dark:text-white">Amit Sharma</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Course</p>
+                    <p class="font-medium dark:text-white">Electronics and Communication Engineering (ECE)</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Email</p>
+                    <p class="font-medium dark:text-white">amit@example.com</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Attendance</p>
+                    <div class="flex items-center">
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 95%"></div>
+                        </div>
+                        <span class="font-medium dark:text-white">95%</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400">Performance Notes</p>
+                    <p class="dark:text-white">Excellent performance in all subjects. Consistently scores above 90% in exams. Active participation in class discussions and projects.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button id="printReport" class="px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg">Print</button>
+                <button class="px-4 py-2 bg-blue-500 text-white rounded-lg">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold dark:text-white">Add New Student</h3>
+                <button id="closeAddStudentModal" class="text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="fullName">Full Name</label>
+                    <input type="text" id="fullName" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="email">Email</label>
+                    <input type="email" id="email" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="age">Age</label>
+                    <input type="number" id="age" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="course">Course</label>
+                    <select id="course" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                        <option value="">Select Course</option>
+                        <option value="CSE">Computer Science Engineering</option>
+                        <option value="ECE">Electronics and Communication Engineering</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="MECH">Mechanical Engineering</option>
+                        <option value="CIVIL">Civil Engineering</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="phone">Phone Number</label>
+                    <input type="tel" id="phone" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 mb-2" for="attendance">Attendance %</label>
+                    <input type="number" id="attendance" min="0" max="100" class="input-focus w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-slate-700 dark:text-white rounded-lg focus:outline-none">
+                </div>
+                <div class="pt-2">
+                    <button type="submit" class="btn-gradient text-white w-full py-2 rounded-lg">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('sidebar-open');
+        });
+
+        // Toggle dark/light mode
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Show report modal
+        const viewReportButtons = document.querySelectorAll('.view-report-btn');
+        const reportModal = document.getElementById('reportModal');
+        const closeReportModal = document.getElementById('closeReportModal');
+
+        viewReportButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                reportModal.classList.remove('hidden');
+            });
+        });
+
+        closeReportModal.addEventListener('click', function() {
+            reportModal.classList.add('hidden');
+        });
+
+        // Show add student modal
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const addStudentModal = document.getElementById('addStudentModal');
+        const closeAddStudentModal = document.getElementById('closeAddStudentModal');
+
+        addStudentBtn.addEventListener('click', function() {
+            addStudentModal.classList.remove('hidden');
+        });
+
+        closeAddStudentModal.addEventListener('click', function() {
+            addStudentModal.classList.add('hidden');
+        });
+
+        // Close modals when clicking outside
+        [reportModal, addStudentModal].forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Print report
+        document.getElementById('printReport').addEventListener('click', function() {
+            window.print();
+        });
+    </script>
+</body>
+</html>
